@@ -1,14 +1,9 @@
-#!/usr/bin/env python3
-"""Restart Required to Update: The Honest One-Line Popup.
-
-Writes the brutally honest restart popup line to
-``$MAKEFUN_OUTPUT_DIR/entry.txt`` (default ``/output``), and leaves a
-local copy in ``entry.txt`` next to this file.
-"""
+"""Entry generator: writes the competition entry to entry.txt."""
 
 import os
-from pathlib import Path
 
+# The entry is the honest restart notice: the update costs every unsaved
+# tab, including the one you swore you would read later.
 ENTRY = (
     "Restart required to install updates. Your 40 unsaved tabs will close "
     "now, including the one you swore you'd read later. The paragraph you "
@@ -16,13 +11,15 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
-    Path(__file__).resolve().parent.joinpath("entry.txt").write_text(
-        ENTRY, encoding="utf-8"
-    )
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    data = ENTRY.encode("utf-8")
+    with open(os.path.join(out_dir, "entry.txt"), "wb") as f:
+        f.write(data)
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "entry.txt"), "wb") as f:
+        f.write(data)
 
 
 if __name__ == "__main__":
